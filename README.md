@@ -82,6 +82,8 @@ With `ANTHROPIC_API_KEY` the model must answer from tool results (system prompt 
 Responses include `grounded_on` (every tool call + output). Unknown or foreign orders answer "couldn't find". The LLM path follows the Messages API tool-use loop but was not exercised against the live API in my tests; the rule path is covered by tests.
 Delay reasons for ops (`GET /api/ops/delays`, admin) come from a deterministic classifier (`PAYMENT_DELAY`, `RESTAURANT_PREP_DELAY`, `NO_RIDER_AVAILABLE`, `RIDER_NOT_RESPONDING`, `DISPATCH_DELAY`, `RIDER_PICKUP_DELAY`, `TRANSIT_DELAY`, `RIDER_OFFLINE`).
 
+See also: [docs/LEARNING.md](docs/LEARNING.md) (learning guide).
+
 ## Bonus features (working)
 * **Batching:** a rider already collecting from the same restaurant gets a 0.5× distance score for a second order (`offer.batched: true`), capacity permitting.
 * **Surge-aware assignment:** search radius grows (up to 2×) when READY orders outnumber online riders; `GET /api/admin/stats` shows `surge_factor`.
