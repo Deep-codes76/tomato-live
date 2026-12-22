@@ -18,6 +18,7 @@ npm run simulate -- --riders 100 --orders 300 --duration 60 --speedup 40   # G2 
 |---|---|
 | `WEBHOOK_SECRET` | `whsec_aiopen_r2_test` |
 | `ENABLE_EVAL` | `true` (enables `POST /api/eval/actors`) |
+| `SEED_DEMO` | `true` creates demo accounts on startup (password `tomato-demo-123`): `customer@`, `rider@`, `rider2@` and 6 restaurants (`nawabi@`, `udupi@`, `tandoor@`, `wok@`, `napoli@`, `greenbowl@`) `demo.tomato.live` |
 | `JWT_SECRET` | any long random string |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | optional, seeds an admin (ops endpoints) |
 | `ANTHROPIC_API_KEY` | optional, LLM tool-calling for `/api/support/ask` (falls back to rule-based tools) |

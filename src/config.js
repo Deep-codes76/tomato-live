@@ -9,6 +9,7 @@ export function loadConfig(overrides = {}) {
     jwtSecret: e.JWT_SECRET || (prod ? '' : 'dev-only-jwt-secret'),
     webhookSecret: e.WEBHOOK_SECRET || (prod ? '' : 'whsec_aiopen_r2_test'),
     enableEval: e.ENABLE_EVAL === 'true',
+    seedDemo: e.SEED_DEMO === 'true',
     adminEmail: e.ADMIN_EMAIL || '',
     adminPassword: e.ADMIN_PASSWORD || '',
     anthropicApiKey: e.ANTHROPIC_API_KEY || '',

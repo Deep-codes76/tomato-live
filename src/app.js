@@ -15,6 +15,7 @@ import { RateLimiter } from './ratelimit.js';
 import { AppError, errorHandler, forbidden, notFound } from './errors.js';
 import { buildOpenApi, docsHtml } from './openapi.js';
 import { webClient } from './webclient.js';
+import { seedDemo } from './seed.js';
 import { randomPointNear } from './geo.js';
 import crypto from 'node:crypto';
 
@@ -190,6 +191,7 @@ export function createApp(overrides = {}) {
     async start(port = config.port) {
       await auth.seedAdmin();
       locations.start(); queue.start();
+      if (config.seedDemo) await seedDemo({ auth, store, locations });
       const sweep = setInterval(() => queue.cleanup(), 60_000); sweep.unref?.();
       this._sweep = sweep;
       return new Promise((resolve) => { server = app.listen(port, () => resolve(server)); });

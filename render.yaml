@@ -12,6 +12,8 @@ services:
         value: production
       - key: ENABLE_EVAL
         value: "true"
+      - key: SEED_DEMO   # creates demo customer, riders and 6 restaurants on startup
+        value: "true"
       - key: WEBHOOK_SECRET
         value: whsec_aiopen_r2_test
       - key: JWT_SECRET
@@ -19,6 +21,4 @@ services:
       - key: ADMIN_EMAIL
         sync: false
       - key: ADMIN_PASSWORD
-        sync: false
-      - key: ANTHROPIC_API_KEY   # optional: enables LLM tool-calling in /api/support/ask
         sync: false
