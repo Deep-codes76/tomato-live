@@ -96,3 +96,12 @@ Simulator run on this code (100 riders, 300 orders over 60 s, 8% of offers ignor
 
 ## Known limits
 SQLite means a single instance (single writer); fine for the 50k orders/day target on one node, and the SQL is portable to Postgres for scaling out. Orders paid after cancellation go to `REFUND_PENDING` (no real refund call).
+
+## Web client
+React + Vite app in `client/`, built into `public/` and served by the same Express process (one deployable; the Dockerfile builds it).
+Roles: customer (menu, checkout, mock payment, live map + ETA, support chat), restaurant (order board), rider (offers with 30s countdown, simulated or GPS location), admin (ops, delay reasons, dispatch invariants).
+```bash
+npm run build:client && npm start      # http://localhost:3000
+cd client && npm run dev               # hot reload on :5173, proxies /api to :3000
+```
+Added for the client: `GET /api/orders` (role-scoped list, `?status=A,B&limit=n`). The sign-in page has one-click demo accounts; open customer, restaurant and rider in separate tabs.

@@ -9,7 +9,8 @@
     "start": "node --disable-warning=ExperimentalWarning src/server.js",
     "dev": "node --watch --disable-warning=ExperimentalWarning src/server.js",
     "test": "node --disable-warning=ExperimentalWarning --test --test-concurrency=1 tests/*.test.js",
-    "simulate": "node scripts/simulate.js"
+    "simulate": "node scripts/simulate.js",
+    "build:client": "npm --prefix client install && npm --prefix client run build"
   },
   "dependencies": {
     "express": "^5.1.0",

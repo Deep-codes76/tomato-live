@@ -66,6 +66,17 @@ export class OrderService {
   canView(actor, o) {
     return actor.role === 'admin' || o.customer_id === actor.id || o.restaurant_id === actor.id || o.rider_id === actor.id;
   }
+  // Orders visible to `actor`, newest first. Optional `status` is a comma-separated filter.
+  list(actor, { status, limit } = {}) {
+    const lim = Math.min(Math.max(Number(limit) || 100, 1), 500);
+    const where = [], params = [];
+    if (actor.role === 'customer') { where.push('customer_id=?'); params.push(actor.id); }
+    else if (actor.role === 'restaurant') { where.push('restaurant_id=?'); params.push(actor.id); }
+    else if (actor.role === 'rider') { where.push('rider_id=?'); params.push(actor.id); }
+    const wanted = String(status ?? '').split(',').map((s) => s.trim().toUpperCase()).filter((s) => STATUSES.includes(s));
+    if (wanted.length) { where.push(`status IN (${wanted.map(() => '?').join(',')})`); params.push(...wanted); }
+    return this.store.all(`SELECT * FROM orders ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY created_at DESC LIMIT ${lim}`, ...params);
+  }
   getFor(actor, orderId) {
     const o = this.must(orderId);
     if (!this.canView(actor, o)) throw notFound('Order'); // do not leak existence

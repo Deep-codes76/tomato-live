@@ -16,6 +16,9 @@ import { AppError, errorHandler, forbidden, notFound } from './errors.js';
 import { buildOpenApi, docsHtml } from './openapi.js';
 import { randomPointNear } from './geo.js';
 import crypto from 'node:crypto';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const validate = (schema) => (req, _res, next) => { try { req.body = schema.parse(req.body ?? {}); next(); } catch (e) { next(e); } };
 
@@ -46,6 +49,17 @@ export function createApp(overrides = {}) {
   app.use((req, res, next) => { req.id = req.headers['x-request-id']?.toString().slice(0, 64) || crypto.randomUUID(); res.set('X-Request-Id', req.id); next(); });
   app.use('/api/payments/webhook', express.raw({ type: () => true, limit: '256kb' }));
   app.use(express.json({ limit: '256kb' }));
+
+  // Web client (built from client/ into public/). Browsers get the app; API clients (Accept: json or */*) still get the JSON at GET /.
+  const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
+  if (existsSync(path.join(publicDir, 'index.html'))) {
+    app.use(express.static(publicDir, { index: false, maxAge: '1h' }));
+    app.use((req, res, next) => {
+      if (req.method !== 'GET' || /^\/(api|docs|openapi\.json|health)(\/|$)/.test(req.path)) return next();
+      if (req.accepts(['json', 'html']) !== 'html') return next();
+      res.sendFile(path.join(publicDir, 'index.html'));
+    });
+  }
   app.use(softAuth(auth));
   const exempt = (req) => req.path === '/api/payments/webhook' || req.path.startsWith('/api/eval') || req.path === '/health';
   app.use(limiter.middleware('api', config.rateLimitPerMin, { skip: exempt }));
@@ -67,6 +81,12 @@ export function createApp(overrides = {}) {
   });
 
   // ---- orders
+  r.get('/api/orders', any, (req, res) => {
+    const names = new Map();
+    const nameOf = (id) => { if (!names.has(id)) names.set(id, store.get(`SELECT name FROM users WHERE id=?`, id)?.name ?? null); return names.get(id); };
+    const rows = orders.list(req.auth, { status: req.query.status, limit: req.query.limit });
+    res.json({ orders: rows.map((o) => orders.toJSON(o, { restaurant_name: nameOf(o.restaurant_id), customer_name: nameOf(o.customer_id) })) });
+  });
   r.post('/api/orders', requireAuth('customer'), (req, res) => {
     const key = req.get('Idempotency-Key')?.trim() || null;
     const { order, replayed } = orders.create(req.auth, req.body, key);
