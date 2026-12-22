@@ -18,10 +18,24 @@ npm run simulate -- --riders 100 --orders 300 --duration 60 --speedup 40   # G2 
 |---|---|
 | `WEBHOOK_SECRET` | `whsec_aiopen_r2_test` |
 | `ENABLE_EVAL` | `true` (enables `POST /api/eval/actors`) |
-| `SEED_DEMO` | `true` creates demo accounts on startup (password `tomato-demo-123`): `customer@`, `rider@`, `rider2@` and 6 restaurants (`nawabi@`, `udupi@`, `tandoor@`, `wok@`, `napoli@`, `greenbowl@`) `demo.tomato.live` |
-| `JWT_SECRET` | any long random string |
+| `SEED_DEMO` | `true` creates the demo accounts below on startup |
+| `JWT_SECRET` | any long random string (`render.yaml` generates one automatically) |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | optional, seeds an admin (ops endpoints) |
-| `ANTHROPIC_API_KEY` | optional, LLM tool-calling for `/api/support/ask` (falls back to rule-based tools) |
+| `ANTHROPIC_API_KEY` | optional, add it by hand in the dashboard for LLM tool-calling in `/api/support/ask` (without it, rule-based tools answer from the same live data) |
+
+## Demo accounts
+With `SEED_DEMO=true` (set in `render.yaml`) the server creates these accounts on startup if they do not exist. Every password is **`tomato-demo-123`**, and every email ends in `@demo.tomato.live`.
+
+| Role | Email |
+|---|---|
+| Customer | `customer@demo.tomato.live` |
+| Rider | `rider@demo.tomato.live`, `rider2@demo.tomato.live` |
+| Restaurant | `nawabi@` (Nawabi Biryani House), `udupi@` (Udupi Tiffin Room), `tandoor@` (Tandoor & Co.), `wok@` (Wok Station), `napoli@` (Slice of Napoli), `greenbowl@` (Green Bowl Kitchen), each at `demo.tomato.live` |
+| Admin | whatever you set in `ADMIN_EMAIL` / `ADMIN_PASSWORD` (none by default) |
+
+The sign-in page also has one-click buttons for these accounts. Redeploying on a free host resets the database, and the seed recreates them.
+
+**Try the full flow** (three browser tabs): customer places an order and pays with the mock payment, restaurant accepts and marks it READY, rider accepts the offer within 30 s, customer watches the live map and ETA.
 
 ## Architecture
 ```
