@@ -6,6 +6,21 @@
     <meta name="theme-color" content="#D63A2B" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>Tomato Live</title>
+    <!-- No build step: the server turns .jsx into JS on request; libraries come from the import map below. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display&display=swap" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "react": "https://esm.sh/react@18.3.1",
+          "react/jsx-runtime": "https://esm.sh/react@18.3.1/jsx-runtime",
+          "react-dom/client": "https://esm.sh/react-dom@18.3.1/client",
+          "leaflet": "https://esm.sh/leaflet@1.9.4"
+        }
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
